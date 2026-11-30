@@ -10412,20 +10412,10 @@ class ToolBar(QToolBar):
         wid.setLayout(self.mainLayout)
         self.addWidget(wid)
 
-    def uncheck(self, state):
-        editor.autofit = self.check_box1.isChecked()
-        if editor.autofit:
-            editor.windActivation()
-        # if state == Qt.Checked:
-    #         if self.sender() == self.check_box1:
-    #             self.check_box2.setChecked(False)
-    #             self.check_box3.setChecked(False)
-    #         elif self.sender() == self.check_box2:
-    #             self.check_box1.setChecked(False)
-    #             self.check_box3.setChecked(False)
-    #         elif self.sender() == self.check_box3:
-    #             self.check_box1.setChecked(False)
-    #             self.check_box2.setChecked(False)
+    # def uncheck(self, state):
+    #     editor.autofit = self.check_box1.isChecked()
+    #     if editor.autofit:
+    #         editor.windActivation()
 
     def show_grid(self, state):
         for dg in editor.diagramView:

@@ -10,7 +10,6 @@ packages:
   dcmstack: dcmstack
   dirsync: dirsync
   einops: einops
-  fsleyes: fsleyes
   gdown: gdown
   gitpython: GitPython
   gputil: GPUtil

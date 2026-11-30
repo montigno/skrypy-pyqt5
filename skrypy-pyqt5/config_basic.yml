@@ -9,4 +9,4 @@ packages:
   psutil: psutil
   ruamel: ruamel.yaml
   setuptools: setuptools
-version: 26.11.27a
+version: 26.11.30a

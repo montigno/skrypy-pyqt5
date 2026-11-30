@@ -10395,27 +10395,17 @@ class ToolBar(QToolBar):
                 self.addAction(tools_diagr)
 
         self.mainLayout = QGridLayout()
-        self.check_box1 = QCheckBox("Auto fit")
-        self.check_box1.setChecked(False)
-        editor.autofit = False
-    #     self.check_box2 = QCheckBox("Tiled")
-    #     self.check_box3 = QCheckBox("Maximize")
-        self.check_box1.stateChanged.connect(self.uncheck)
-    #     self.check_box2.stateChanged.connect(self.uncheck)
-    #     self.check_box3.stateChanged.connect(self.uncheck)
+        # self.check_box1 = QCheckBox("Auto fit")
+        # self.check_box1.setChecked(False)
+        # editor.autofit = False
+        # self.check_box1.stateChanged.connect(self.uncheck)
         self.check_grid = QCheckBox("Grid")
         self.check_grid.setChecked(False)
         editor.grid = False
         self.check_grid.stateChanged.connect(self.show_grid)
         check_container = QWidget()
         check_container.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Expanding)
-    #     label = QLabel("View mode : ")
-    #     # label.setFont(QFont("Times", 12))
-    #     self.mainLayout.addWidget(label, 0, 0)
-        self.mainLayout.addWidget(self.check_box1, 0, 1)
-    #     self.mainLayout.addWidget(self.check_box2, 0, 2)
-    #     self.mainLayout.addWidget(self.check_box3, 0, 3)
-    #     # self.setLayout(self.mainLayout)
+        # self.mainLayout.addWidget(self.check_box1, 0, 1)
         self.mainLayout.addWidget(self.check_grid, 0, 2)
 
         wid = QWidget()

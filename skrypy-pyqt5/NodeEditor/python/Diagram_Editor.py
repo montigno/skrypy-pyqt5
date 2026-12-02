@@ -6854,7 +6854,7 @@ class NodeEdit(QWidget):
         self.listItemStored, self.listBlSmStored, self.listLoopStored = {}, {}, {}
         self.listCommentsStored = []
         self.UnsavedDiagram = []
-        self.autofit, self.grid = True, True
+        self.autofit, self.grid = False, True
 
         self.currentpathwork = os.path.dirname(os.path.realpath(__file__))
         self.currentpathwork = str(os.path.join(self.currentpathwork, '../examples'))
@@ -7168,8 +7168,8 @@ class NodeEdit(QWidget):
         try:
             currentsubWind = self.mdi.activeSubWindow()
             self.currentTab = currentsubWind.windowNumber
-            if self.autofit:
-                editor.diagramScene[editor.currentTab].fitwindow(0.8)
+            # if self.autofit:
+            #     editor.diagramScene[editor.currentTab].fitwindow(0.8)
             try:
                 self.infopathDgr.setText(self.pathDiagram[self.currentTab])
                 self.currentpathwork = self.pathDiagram[self.currentTab]

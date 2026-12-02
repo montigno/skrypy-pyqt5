@@ -460,7 +460,87 @@ class TIMap_LevenbergM():
 
 ##############################################################################
 
-class CEST():
+#
+# class CEST():
+#     def __init__(self,
+#                  y=[0.0],
+#                  x=[0.0],
+#                  center_freq=0.0,
+#                  mapping_ppm=1.0,
+#                  delta_mapping=0.1,
+#                  cest_center=False,
+#                  **options):
+#
+#         import numpy as np
+#         from scipy.interpolate import interp1d
+#
+#         S0 = y[0]
+#         y = 100 * y[1:] / S0
+#
+#         n_interp = options.get('n_interp', 100)
+#         kind_interp = options.get('kind_interp', 'cubic')
+#
+#         f2 = interp1d(x, y, kind=kind_interp, bounds_error=False, fill_value=(y[0], y[-1]))
+#         xnew = np.linspace(x[0], x[-1], n_interp * (len(x) - 1) + len(x))
+#         y_fit = f2(xnew)
+#
+#         xnew_corrected = []
+#
+#         if cest_center:
+#             ind = xnew[np.where(y_fit == min(y_fit))[0][0]]
+#         else:
+#             ind = center_freq
+#
+#         for i, el in enumerate(xnew):
+#             xnew_corrected.append(el + ind)
+#         y_corrected = f2(xnew_corrected)
+#
+#         # indice_mini_y_corr = np.argmin(y_corrected)
+#         indice_mini_y_corr = int(len(xnew) / 2)
+#
+#         asym = []
+#
+#         x_asym = list(xnew)[indice_mini_y_corr:]
+#         for i in range(indice_mini_y_corr, len(xnew_corrected)):
+#             j = indice_mini_y_corr - i
+#             delta_w_neg = y_corrected[indice_mini_y_corr + j]
+#             delta_w_pos = y_corrected[i]
+#             asym.append(delta_w_neg - delta_w_pos)
+#
+#         area_map = [0, 0]
+#         area_map[0] = mapping_ppm - delta_mapping
+#         area_map[1] = mapping_ppm + delta_mapping
+#         indx = []
+#         for lsm in area_map:
+#             absolute_difference_function = lambda list_value: abs(list_value - lsm)
+#             closest_value = min(x_asym, key=absolute_difference_function)
+#             indx.append(x_asym.index(closest_value))
+#         sublist_asym = asym[indx[0]:indx[1]]
+#         self.xspectr = xnew
+#         self.zpectr = y_corrected
+#         self.xasym = x_asym
+#         self.asym = asym
+#         self.out_map = np.mean(sublist_asym)
+#
+#     def out_xspectra(self) -> list[float]:
+#         return self.xspectr
+#
+#     def out_zspectra(self) -> list[float]:
+#         return self.zpectr
+#
+#     def out_xasym(self) -> list[float]:
+#         return self.xasym
+#
+#     def out_asym(self) -> list[float]:
+#         return self.asym
+#
+#     def out_mapping(self) -> float:
+#         return self.out_map
+
+##############################################################################
+
+
+class CEST:
     def __init__(self,
                  y=[0.0],
                  x=[0.0],
@@ -471,60 +551,46 @@ class CEST():
                  **options):
 
         import numpy as np
-        from scipy.interpolate import interp1d
 
+        x = np.asarray(x, float)
+        y = np.asarray(y, float)
+
+        # S0 = y.max()
+        # yn = 100.0 * y / S0
+        
         S0 = y[0]
-        y = 100 * y[1:] / S0
+        yn = 100 * y[1:] / S0
 
         n_interp = options.get('n_interp', 100)
         kind_interp = options.get('kind_interp', 'cubic')
 
-        f2 = interp1d(x, y, kind=kind_interp, bounds_error=False, fill_value=(y[0], y[-1]))
+        from scipy.interpolate import interp1d
+        f2 = interp1d(x, yn, kind=kind_interp, bounds_error=False,
+                      fill_value=(yn[0], yn[-1]))
+
         xnew = np.linspace(x[0], x[-1], n_interp * (len(x) - 1) + len(x))
-        y_fit = f2(xnew)
 
-        xnew_corrected = []
+        ind = (xnew[np.argmin(f2(xnew))] if cest_center else center_freq)
 
-        if cest_center:
-            ind = xnew[np.where(y_fit == min(y_fit))[0][0]]
-        else:
-            ind = center_freq
+        y_corr = f2(xnew + ind)
 
-        for i, el in enumerate(xnew):
-            xnew_corrected.append(el + ind)
-        y_corrected = f2(xnew_corrected)
+        mid = int(np.argmin(np.abs(xnew)))
+        x_asym = xnew[mid:]
+        i_pos = np.arange(mid, len(xnew))
+        i_neg = 2 * mid - i_pos
+        valid = (i_neg >= 0)
+        asym = np.full(i_pos.shape, np.nan)
+        z_neg, z_pos = y_corr[i_neg[valid]], y_corr[i_pos[valid]]
+        asym[valid] = 100.0 * (z_neg - z_pos) / z_neg
 
-        # indice_mini_y_corr = np.argmin(y_corrected)
-        indice_mini_y_corr = int(len(xnew) / 2)
+        lo, hi = sorted((mapping_ppm - delta_mapping,
+                         mapping_ppm + delta_mapping))
+        mask = (x_asym >= lo) & (x_asym <= hi) & ~np.isnan(asym)
+        out_map = float(np.mean(asym[mask])) if mask.any() else np.nan
 
-        asym = []
-        # x_asym = list(xnew)[indice_mini_y_corr:]
-        x_asym = list(xnew)[indice_mini_y_corr:]
-
-        for i in range(indice_mini_y_corr, len(xnew_corrected)):
-            j = indice_mini_y_corr - i
-            # S0_new = y_corrected[0]
-            delta_w_neg = y_corrected[indice_mini_y_corr + j]
-            delta_w_pos = y_corrected[i]
-            #asym.append(abs(100 * (delta_w_neg - delta_w_pos) / 100))
-            asym.append(delta_w_neg - delta_w_pos)
-        # ind_ppm = list(x_asym).index(mapping_ppm)
-        # self.out_map = asym[ind_ppm]
-
-        area_map = [0, 0]
-        area_map[0] = mapping_ppm - delta_mapping
-        area_map[1] = mapping_ppm + delta_mapping
-        indx = []
-        for lsm in area_map:
-            absolute_difference_function = lambda list_value: abs(list_value - lsm)
-            closest_value = min(x_asym, key=absolute_difference_function)
-            indx.append(x_asym.index(closest_value))
-        sublist_asym = asym[indx[0]:indx[1]]
-        self.xspectr = xnew
-        self.zpectr = y_corrected
-        self.xasym = x_asym
-        self.asym = asym
-        self.out_map = np.mean(sublist_asym)
+        self.xspectr, self.zpectr = xnew, y_corr
+        self.xasym, self.asym = x_asym, asym
+        self.out_map = out_map
 
     def out_xspectra(self) -> list[float]:
         return self.xspectr
@@ -540,8 +606,6 @@ class CEST():
 
     def out_mapping(self) -> float:
         return self.out_map
-
-##############################################################################
 
 
 # class CEST_IA:

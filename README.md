@@ -16,6 +16,12 @@ If you encounter problems with Skrypy, see [here](https://montigno.github.io/skr
 
 <p></p>
 
+	14/12/2026: version 26.12.14a
+	- 'raw_display' block: bug resolved
+	- YAML configuration files :  openpyxl package added
+
+<p></p>
+
 	30/11/2026: version 26.11.30a
 	- 'Auto fit' function removed
 

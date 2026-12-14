@@ -30,6 +30,7 @@ packages:
   numba: numba
   numpy: numpy
   openCV: opencv-python
+  openpyxl: openpyxl
   pandas: pandas
   prompt_toolkit: prompt_toolkit
   psutil: psutil
@@ -57,4 +58,4 @@ packages:
   transformers: transformers
   typing_inspect: typing_inspect
   vedo: vedo
-version: 26.11.30a
+version: 26.12.14a

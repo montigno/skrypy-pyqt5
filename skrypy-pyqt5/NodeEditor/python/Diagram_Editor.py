@@ -14,7 +14,7 @@ Last modification on 15 mars 2026
 
 from PyQt5.QtCore import QByteArray, QStringListModel, QLineF, QPointF, \
     QMimeData, QRectF, pyqtSlot, QRunnable, QTimer, pyqtSignal, QDir, \
-    QItemSelectionModel, QModelIndex, QPoint, QObject, QEvent, QUrl
+    QItemSelectionModel, QModelIndex, QPoint, QObject, QEvent, QUrl, QThreadPool
 from PyQt5.QtGui import QStandardItemModel, QPixmap, QPainterPath, QCursor, \
     QBrush, QStandardItem, QTransform, QColor, QPen, \
     QPolygonF, QLinearGradient, QKeySequence, QIcon, QFontMetrics, \
@@ -53,6 +53,7 @@ from threading import Timer
 import math
 import types
 import jedi
+from concurrent.futures.process import ProcessPoolExecutor
 
 from . import Config, Plugin, AboutSoft
 from . import DefinitType, EditDialog
@@ -2917,6 +2918,9 @@ class Diagram_excution():
             col = '\x1b[38;2;255;100;0m'
             print("\n{} Execution {} (local) in progress ... \033[0m".format(col, title_dgr))
             self.runner.run()
+            # pool = QThreadPool.globalInstance()
+            # pool.start(self.runner)
+            # pool.waitForDone()
         except Exception as err:
             editor.editText("This diagram contains errors : {}".format(str(err)),
                             10, 600, 'ff0000', False, True)
@@ -10309,6 +10313,8 @@ class ThreadDiagram(QRunnable):
 
     @pyqtSlot()
     def run(self):
+        # with ProcessPoolExecutor() as ex:
+        #     resultat = list(ex.map(self.pipe_exec.go_execution, *self.args))
         self.pipe_exec.go_execution(*self.args)
 
     def update_progressBar(self, value, text):

@@ -16,6 +16,11 @@ If you encounter problems with Skrypy, see [here](https://montigno.github.io/skr
 
 <p></p>
 
+	16/12/2026: version 26.12.16a
+	- Blocks for Perfusion added in MRImaging category : BVf, DCE_metrics, Smooth_dce
+
+<p></p>
+
 	14/12/2026: version 26.12.14a
 	- 'raw_display' block: bug resolved
 	- YAML configuration files :  openpyxl package added
